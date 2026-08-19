@@ -1,146 +1,132 @@
-"use client";
+import Link from "next/link";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { HeroPreview } from "./HeroPreview";
+import { BentoFeatures } from "./BentoFeatures";
 
-import { useState } from "react";
-import type { QuestionSet } from "@/lib/types";
+const LOOP_STEPS = [
+  {
+    n: "01",
+    title: "Upload",
+    body: "Drop in a resume and, optionally, the job description you're targeting. We read both — no forms to fill out by hand.",
+  },
+  {
+    n: "02",
+    title: "Tailored interview",
+    body: "A question set is generated to match your actual skills and seniority — coding, technical, behavioral, and system design for senior roles.",
+  },
+  {
+    n: "03",
+    title: "AI feedback",
+    body: "Answer each question in-browser. Every answer is graded immediately — score, strengths, gaps — so you're not waiting for a report to know how you did.",
+  },
+  {
+    n: "04",
+    title: "Session report",
+    body: "Once you're done, get a cross-cutting read on your performance: what's strong, what's shaky, and specific topics to study next.",
+  },
+];
 
-export default function Home() {
-  const [resumeFile, setResumeFile] = useState<File | null>(null);
-  const [jdText, setJdText] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<QuestionSet | null>(null);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!resumeFile) {
-      setError("Please upload a resume file (PDF or text).");
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    setResult(null);
-
-    try {
-      const formData = new FormData();
-      formData.append("resume", resumeFile);
-      if (jdText.trim()) formData.append("jdText", jdText);
-
-      const res = await fetch("/api/generate-questions", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.error ?? `Request failed (${res.status})`);
-      }
-
-      const data = (await res.json()) as QuestionSet;
-      setResult(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
-    } finally {
-      setLoading(false);
-    }
-  }
-
+export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-black font-sans">
-      <main className="mx-auto max-w-3xl px-6 py-16">
-        <h1 className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">
-          InterviewPrepAI
-        </h1>
-        <p className="mt-2 text-zinc-600 dark:text-zinc-400">
-          Upload your resume, optionally paste a job description, and get a tailored mock
-          interview question set.
-        </p>
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
+          <span className="font-display text-lg tracking-tight text-ink">
+            InterviewPrep<span className="text-accent">AI</span>
+          </span>
+          <nav className="flex items-center gap-6 text-sm">
+            <Link href="/login" className="text-muted transition-colors hover:text-ink">
+              Log in
+            </Link>
+            <Link
+              href="/signup"
+              className="rounded-full bg-accent px-4 py-2 font-medium text-accent-ink transition-opacity hover:opacity-90"
+            >
+              Sign up
+            </Link>
+          </nav>
+        </div>
+      </header>
 
-        <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
+      <main className="flex-1">
+        <section className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-12 px-6 pb-20 pt-20 sm:pt-28 lg:grid-cols-2 lg:gap-8">
           <div>
-            <label className="block text-sm font-medium text-zinc-800 dark:text-zinc-200 mb-1">
-              Resume (PDF or .txt)
-            </label>
-            <input
-              type="file"
-              accept=".pdf,.txt"
-              onChange={(e) => setResumeFile(e.target.files?.[0] ?? null)}
-              className="block w-full text-sm text-zinc-700 dark:text-zinc-300"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-zinc-800 dark:text-zinc-200 mb-1">
-              Job description (optional)
-            </label>
-            <textarea
-              value={jdText}
-              onChange={(e) => setJdText(e.target.value)}
-              rows={6}
-              placeholder="Paste the job description here to tailor questions to a specific role..."
-              className="block w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-black dark:text-white"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="self-start rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] disabled:opacity-50"
-          >
-            {loading ? "Generating..." : "Generate Interview Questions"}
-          </button>
-        </form>
-
-        {error && (
-          <p className="mt-6 text-sm text-red-600 dark:text-red-400">{error}</p>
-        )}
-
-        {result && (
-          <div className="mt-10 flex flex-col gap-6">
-            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
-              <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-                Candidate Profile
-              </h2>
-              <dl className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-                <dt className="font-medium">Seniority</dt>
-                <dd>{result.profile.seniority}</dd>
-                <dt className="font-medium">Years</dt>
-                <dd>{result.profile.yearsOfExperience}</dd>
-                <dt className="font-medium">Skills</dt>
-                <dd>{result.profile.skills.join(", ")}</dd>
-                {result.targetRole && (
-                  <>
-                    <dt className="font-medium">Target Role</dt>
-                    <dd>{result.targetRole}</dd>
-                  </>
-                )}
-              </dl>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent-warm">
+              Practice like it&apos;s the real thing
+            </p>
+            <h1 className="font-display mt-5 text-5xl leading-[1.05] tracking-tight text-ink">
+              Interview prep built from
+              <br />
+              <em className="italic text-accent">your</em> resume, not a template.
+            </h1>
+            <p className="mt-6 max-w-md text-lg text-muted">
+              Upload your resume or paste a job description and get a mock interview tailored to
+              your skills and the role you actually want — graded by AI as you go.
+            </p>
+            <div className="mt-10 flex items-center gap-4">
+              <Link href="/signup">
+                <Button className="px-6 py-3 text-base">Get started</Button>
+              </Link>
+              <Link href="/login">
+                <Button variant="secondary" className="px-6 py-3 text-base">
+                  Log in
+                </Button>
+              </Link>
             </div>
+          </div>
 
-            {result.questions.map((q) => (
-              <div
-                key={q.id}
-                className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-4"
-              >
-                <div className="flex items-center gap-2 text-xs font-medium">
-                  <span className="rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-black px-2 py-0.5 uppercase">
-                    {q.type}
-                  </span>
-                  <span className="text-zinc-500">{q.difficulty}</span>
-                  <span className="text-zinc-500">· {q.topic}</span>
-                </div>
-                <p className="mt-2 text-sm text-black dark:text-white whitespace-pre-wrap">
-                  {q.prompt}
-                </p>
-                {q.starterCode && (
-                  <pre className="mt-3 overflow-x-auto rounded bg-zinc-900 text-zinc-100 text-xs p-3">
-                    <code>{q.starterCode}</code>
-                  </pre>
-                )}
-              </div>
+          <HeroPreview />
+        </section>
+
+        <section className="border-t border-line bg-paper-raised">
+          <div className="mx-auto max-w-5xl px-6 py-20">
+            <p className="font-mono text-xs uppercase tracking-wide text-accent-warm">
+              What you get
+            </p>
+            <h2 className="font-display mt-2 text-2xl tracking-tight text-ink sm:text-3xl">
+              A loop that gets sharper every session.
+            </h2>
+            <div className="mt-10">
+              <BentoFeatures />
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-5xl px-6 py-20">
+          <h2 className="font-display text-2xl tracking-tight text-ink sm:text-3xl">
+            How it works
+          </h2>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {LOOP_STEPS.map((step) => (
+              <Card key={step.n} className="p-5">
+                <span className="font-mono text-xs text-accent-warm">{step.n}</span>
+                <h3 className="font-display mt-2 text-lg text-ink">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{step.body}</p>
+              </Card>
             ))}
           </div>
-        )}
+        </section>
+
+        <section className="mx-auto max-w-3xl px-6 py-24 text-center">
+          <h2 className="font-display text-3xl tracking-tight text-ink">
+            Stop guessing what they&apos;ll ask.
+          </h2>
+          <p className="mx-auto mt-4 max-w-md text-muted">
+            Every question set is generated for you — not recycled from a generic bank — so
+            practice time goes toward the interview you&apos;re actually walking into.
+          </p>
+          <div className="mt-8">
+            <Link href="/signup">
+              <Button className="px-6 py-3 text-base">Start your first mock interview</Button>
+            </Link>
+          </div>
+        </section>
       </main>
+
+      <footer className="border-t border-line px-6 py-8 text-center text-xs text-muted">
+        InterviewPrepAI
+      </footer>
     </div>
   );
 }

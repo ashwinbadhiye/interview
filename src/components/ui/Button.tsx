@@ -1,0 +1,24 @@
+import type { ButtonHTMLAttributes } from "react";
+
+type Variant = "primary" | "secondary" | "ghost";
+
+const VARIANT_CLASSES: Record<Variant, string> = {
+  primary:
+    "bg-accent text-accent-ink hover:opacity-90 disabled:opacity-50",
+  secondary:
+    "bg-transparent border border-line text-ink hover:border-accent hover:text-accent disabled:opacity-50",
+  ghost: "bg-transparent text-muted hover:text-ink disabled:opacity-50",
+};
+
+export function Button({
+  variant = "primary",
+  className = "",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+  return (
+    <button
+      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-200 cursor-pointer ${VARIANT_CLASSES[variant]} ${className}`}
+      {...props}
+    />
+  );
+}

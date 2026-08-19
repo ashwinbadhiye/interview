@@ -1,4 +1,5 @@
 import { anthropic, MODEL_EXTRACT } from "./anthropic";
+import { MOCK_LLM, mockProfile, mockJobDescription } from "./mockLlm";
 import type { CandidateProfile } from "./types";
 
 const PROFILE_SCHEMA = {
@@ -19,6 +20,8 @@ const PROFILE_SCHEMA = {
 } as const;
 
 export async function extractProfileFromResume(resumeText: string): Promise<CandidateProfile> {
+  if (MOCK_LLM) return mockProfile();
+
   const response = await anthropic.messages.create({
     model: MODEL_EXTRACT,
     max_tokens: 1024,
@@ -62,6 +65,8 @@ export interface JobDescriptionSummary {
 }
 
 export async function extractJobDescription(jdText: string): Promise<JobDescriptionSummary> {
+  if (MOCK_LLM) return mockJobDescription();
+
   const response = await anthropic.messages.create({
     model: MODEL_EXTRACT,
     max_tokens: 1024,

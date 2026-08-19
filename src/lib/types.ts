@@ -27,3 +27,15 @@ export interface QuestionSet {
   targetRole?: string;
   questions: InterviewQuestion[];
 }
+
+export interface QuestionBankEntry {
+  id: string;
+  topic: string;
+  skillKeywords: string[];
+  type: QuestionType;
+  difficulty: Difficulty;
+  prompt: string;
+  modelAnswer: string;
+  starterCode?: string;
+  language?: string;
+}
