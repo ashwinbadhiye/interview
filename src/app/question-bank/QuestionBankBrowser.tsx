@@ -116,8 +116,8 @@ export function QuestionBankBrowser({
         </dl>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3 border-y border-line py-4">
-        <div className="flex items-center gap-2">
+      <div className="mt-6 flex flex-col gap-3 border-y border-line py-4">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium uppercase tracking-wide text-muted">
             By difficulty
           </span>
@@ -127,7 +127,7 @@ export function QuestionBankBrowser({
             </Pill>
           ))}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium uppercase tracking-wide text-muted">By type</span>
           {(Object.keys(TYPE_LABEL) as QuestionType[])
             .filter((t) => typeCounts[t] > 0)
