@@ -49,7 +49,7 @@ export function ResumeCard({
   return (
     <Card className="overflow-hidden p-0">
       <div className={`border-b border-line bg-paper-raised px-6 ${compact ? "py-5" : "py-6"}`}>
-        <div className="flex flex-wrap items-start justify-between gap-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="font-mono text-xs uppercase tracking-wide text-muted">
               Candidate profile
@@ -61,7 +61,7 @@ export function ResumeCard({
               <p className="mt-1.5 text-sm font-medium text-accent">{profile.roles.join(" · ")}</p>
             )}
           </div>
-          <div className="flex flex-col items-end gap-1.5">
+          <div className="flex items-center gap-2 sm:flex-col sm:items-end sm:gap-1.5">
             <Pill tone="accent" className="capitalize">
               {profile.seniority}
             </Pill>

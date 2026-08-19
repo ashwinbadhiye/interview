@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { logout } from "@/app/actions";
-import { NavLinks } from "./NavLinks";
+import { NavLinks, MobileNav } from "./NavLinks";
 
 export function TopNav({ email }: { email?: string | null }) {
   return (
@@ -13,10 +13,8 @@ export function TopNav({ email }: { email?: string | null }) {
           <NavLinks />
         </div>
 
-        <div className="flex items-center gap-4">
-          {email && (
-            <span className="hidden font-mono text-xs text-muted sm:inline">{email}</span>
-          )}
+        <div className="hidden items-center gap-4 sm:flex">
+          {email && <span className="font-mono text-xs text-muted">{email}</span>}
           <form action={logout}>
             <button
               type="submit"
@@ -26,6 +24,8 @@ export function TopNav({ email }: { email?: string | null }) {
             </button>
           </form>
         </div>
+
+        <MobileNav email={email} />
       </div>
     </header>
   );
