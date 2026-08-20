@@ -10,6 +10,13 @@ export interface AnswerState {
   error?: string;
 }
 
+// A genuinely thorough written answer to an interview question is a few
+// hundred to a couple thousand characters. This caps well above that while
+// bounding worst-case LLM cost/latency per submission and closing off an
+// unlimited-length injection surface — the only length limit before this
+// was the browser's default (none).
+const MAX_ANSWER_CHARS = 8_000;
+
 export async function submitAnswer(
   sessionId: string,
   questionId: string,
@@ -21,6 +28,11 @@ export async function submitAnswer(
 
   if (!answerText) {
     return { error: "Please write an answer before submitting." };
+  }
+  if (answerText.length > MAX_ANSWER_CHARS) {
+    return {
+      error: `Your answer is too long (${answerText.length.toLocaleString()} characters, max ${MAX_ANSWER_CHARS.toLocaleString()}). Please shorten it.`,
+    };
   }
 
   const supabase = await createClient();

@@ -1,17 +1,17 @@
-// Dev-only stand-in for real LLM calls, used when ANTHROPIC_API_KEY is unset
+// Dev-only stand-in for real LLM calls, used when GEMINI_API_KEY is unset
 // or a placeholder — lets the full product flow (upload -> generate ->
 // answer -> feedback -> report) be clicked through with zero API cost.
-// Every call here mirrors the shape the real anthropic.messages.create call
-// would return, just with canned content instead of model output.
+// Every call here mirrors the shape the real gemini.models.generateContent
+// call would return, just with canned content instead of model output.
 
-export const MOCK_LLM = !process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY === "placeholder";
+export const MOCK_LLM = !process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === "placeholder";
 
 import type { CandidateProfile, InterviewQuestion, QuestionSet } from "./types";
 import type { JobDescriptionSummary } from "./extractProfile";
 import type { AnswerFeedback, SessionReport } from "./evaluateAnswer";
 
 // This is a personal-portfolio deployment: in mock mode (no real
-// ANTHROPIC_API_KEY set), every upload — regardless of the actual PDF
+// GEMINI_API_KEY set), every upload — regardless of the actual PDF
 // content — returns the repo owner's real profile instead of extracting
 // from the file. This is intentional, not a bug: the demo is meant to
 // always show this specific person's data. The moment a real API key is
@@ -234,7 +234,7 @@ export function mockAnswerFeedback(): AnswerFeedback {
     gaps: ["[MOCK] Didn't quantify complexity or scale", "[MOCK] Missed an edge case"],
     feedback:
       `[MOCK FEEDBACK] Solid answer overall (scored ${score}/10). This is placeholder feedback ` +
-      "generated without calling the LLM — set a real ANTHROPIC_API_KEY to get actual grading.",
+      "generated without calling the LLM — set a real GEMINI_API_KEY to get actual grading.",
   };
 }
 
@@ -249,6 +249,6 @@ export function mockSessionReport(): SessionReport {
     ],
     summary:
       "[MOCK REPORT] This is placeholder session-report content generated without calling the " +
-      "LLM — set a real ANTHROPIC_API_KEY to get an actual performance summary.",
+      "LLM — set a real GEMINI_API_KEY to get an actual performance summary.",
   };
 }

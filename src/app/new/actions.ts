@@ -36,6 +36,18 @@ export async function createInterviewSession(
   const resumeFile = formData.get("resume");
   const jdText = formData.get("jdText");
 
+  // Real resumes are a few hundred KB at most (even PDFs with formatting) —
+  // reject oversized uploads before spending any CPU/memory parsing them,
+  // rather than only catching it downstream after the file is already
+  // fully read into memory.
+  const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+  if (resumeFile instanceof File && resumeFile.size > MAX_RESUME_BYTES) {
+    return { error: "Resume file is too large (max 5MB)." };
+  }
+  if (typeof jdText === "string" && jdText.length > 20_000) {
+    return { error: "Job description is too long (max 20,000 characters)." };
+  }
+
   let resumeContent: string;
   if (resumeFile instanceof File && resumeFile.size > 0) {
     if (resumeFile.type === "application/pdf") {

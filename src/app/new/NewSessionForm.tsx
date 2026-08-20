@@ -46,6 +46,7 @@ export function NewSessionForm({ email }: { email?: string | null }) {
               <textarea
                 name="jdText"
                 rows={6}
+                maxLength={20000}
                 placeholder="Paste the job description here to tailor questions to a specific role..."
                 className="block w-full rounded-md border border-line bg-paper px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-accent"
               />

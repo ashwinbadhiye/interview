@@ -89,6 +89,7 @@ export function QuestionCard({
           <textarea
             name="answerText"
             rows={5}
+            maxLength={8000}
             placeholder="Write your answer..."
             className="block w-full rounded-md border border-line bg-paper-raised px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-accent"
           />
