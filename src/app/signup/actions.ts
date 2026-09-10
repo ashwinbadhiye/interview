@@ -19,16 +19,30 @@ export async function signup(_state: AuthState, formData: FormData): Promise<Aut
     return { error: "Password must be at least 8 characters." };
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({ email, password });
+  let redirectTarget: string | null = null;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.signUp({ email, password });
 
-  if (error) {
-    return { error: error.message };
+    if (error) {
+      // Auth rejections (email already registered, weak password, etc.)
+      // have a meaningful message from Supabase — safe to show as-is.
+      return { error: error.message };
+    }
+
+    if (!data.session) {
+      return { message: "Check your email to confirm your account before logging in." };
+    }
+
+    redirectTarget = "/dashboard";
+  } catch (err) {
+    // A network-level failure reaching Supabase (misconfigured URL, DNS,
+    // outage) throws instead of returning a GoTrue error — surfaced as a
+    // raw message like "fetch failed" otherwise, which leaks internals and
+    // gives the user nothing actionable.
+    console.error("signup: failed to reach auth provider:", err);
+    return { error: "Couldn't reach the signup service right now. Please try again in a moment." };
   }
 
-  if (!data.session) {
-    return { message: "Check your email to confirm your account before logging in." };
-  }
-
-  redirect("/dashboard");
+  redirect(redirectTarget);
 }
